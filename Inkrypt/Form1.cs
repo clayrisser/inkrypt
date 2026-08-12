@@ -44,8 +44,6 @@ namespace Inkrypt {
                     case "Rijndael":
                         this.textOutputTextBox.Text = CipherUtility.Encrypt<RijndaelManaged>(input, key, salt);
                         break;
-                    case "JamRizzi":
-                        break;
                     case "Pig Latin":
                         this.secretKeyTextBox.ReadOnly = true;
                         this.textOutputTextBox.Text = PigLatin.PigLatinEncrypt(input);
@@ -71,8 +69,6 @@ namespace Inkrypt {
                     case "Rijndael":
                         this.textOutputTextBox.Text = CipherUtility.Decrypt<RijndaelManaged>(input, key, salt);
                         break;
-                    case "JamRizzi":
-                        break;
                     case "Pig Latin":
                         this.secretKeyTextBox.ReadOnly = true;
                         this.textOutputTextBox.Text = PigLatin.PigLatinDecrypt(input);
@@ -86,7 +82,7 @@ namespace Inkrypt {
         }
 
 
-        private void textBox1_TextChanged(object sender, EventArgs e) {
+        private void textInputTextBox_TextChanged(object sender, EventArgs e) {
             UpdateOutput();
         }
 
@@ -96,29 +92,25 @@ namespace Inkrypt {
         }
 
 
-        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e) {
+        private void modeComboBox_SelectedIndexChanged(object sender, EventArgs e) {
             UpdateOutput();
         }
 
 
-        private void comboBox1_SelectedIndexChanged_1(object sender, EventArgs e) {
+        private void methodComboBox_SelectedIndexChanged(object sender, EventArgs e) {
             UpdateOutput();
         }
 
-
-        private void textBox2_TextChanged(object sender, EventArgs e) {
-
-        }
-
-
-        private void encryptButton_Click(object sender, EventArgs e) {
-
-        }
 
         private void switchButton_Click(object sender, EventArgs e) {
-            string temp = this.textInputTextBox.Text;
+            // Feed the result back in and flip direction, so that encrypting
+            // and then switching shows the original text again. Both
+            // assignments raise events that recompute the output, so the read
+            // only output box is never written to directly (it used to be
+            // handed the previous input, which left it showing text that was
+            // not the transform of the input box).
             this.textInputTextBox.Text = this.textOutputTextBox.Text;
-            this.textOutputTextBox.Text = temp;
+            this.modeComboBox.SelectedIndex = this.modeComboBox.SelectedIndex == 0 ? 1 : 0;
         }
     }
 }

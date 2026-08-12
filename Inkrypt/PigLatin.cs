@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Inkrypt {
@@ -7,214 +9,155 @@ namespace Inkrypt {
 
 
         public static string PigLatinEncrypt(string normalText) {
-            string[] normalArray = normalText.SanatizeWhitespace().Split(' ');
-            string[] cipherArray = new string[normalArray.Length];
-            string cipherText = "";
-
-            for (int i = 0; i < normalArray.Length && normalArray[i].Length > 0; i++) { // Piglatify <normalArray> and add them to <cipherArray>
-                string cipherWord = normalArray[i].PiglatifyWord();
-                cipherArray[i] = cipherWord;
-            }
-
-            for (int i = 0; i < cipherArray.Length; i++) { // Create string from <cipherArray>
-                if (i == 0) {
-                    cipherText += cipherArray[i];
-                } else {
-                    cipherText += " " + cipherArray[i];
-                }
-            }
-            return cipherText;
+            return TransformWords(normalText, PiglatifyWord);
         }
 
 
-        public static string PigLatinDecrypt(string normalText) {
-            string[] normalArray = normalText.SanatizeWhitespace().Split(' ');
-            string[] cipherArray = new string[normalArray.Length];
-            string cipherText = "";
+        public static string PigLatinDecrypt(string cipherText) {
+            return TransformWords(cipherText, UnpiglatifyWord);
+        }
 
-            for (int i = 0; i < normalArray.Length && normalArray[i].Length > 0; i++) { // Piglatify <normalArray> and add them to <cipherArray>
-                string cipherWord = normalArray[i].UnpiglatifyWord();
-                cipherArray[i] = cipherWord;
-            }
 
-            for (int i = 0; i < cipherArray.Length; i++) { // Create string from <cipherArray>
-                if (i == 0) {
-                    cipherText += cipherArray[i];
-                } else {
-                    cipherText += " " + cipherArray[i];
+        private static string TransformWords(string text, Func<string, string> transformWord) {
+            string[] words = text.SanatizeWhitespace().Split(' ');
+            StringBuilder output = new StringBuilder();
+
+            for (int i = 0; i < words.Length; i++) {
+                if (i > 0) {
+                    output.Append(' ');
+                }
+                // Split leaves an empty entry for a leading space. There is
+                // nothing to transform, but the space around it still counts.
+                if (words[i].Length > 0) {
+                    output.Append(transformWord(words[i]));
                 }
             }
-            return cipherText;
+            return output.ToString();
         }
 
 
         public static string PiglatifyWord(this string input) {
-            List<string> chunks = new List<string>();
-            string output = "";
-            string chunk = "";
-
-            // Determine casing
-            string casing = input.DetermineCasing();
-
-            for (int i = 0; i < input.Length; i++) { // Iterate over each character of <input>
-
-                if (i == 0) { // First char  
-                    chunks.Add(input[i].ToString()); // Create new chunk
-
-                } else if (i > 0 && Regex.IsMatch(input[i].ToString(), alphabetic) != Regex.IsMatch(input[i - 1].ToString(), alphabetic)) { // Next chunk
-                    // Piglatify previous chunk
-                    chunk = chunks[chunks.Count - 1].PiglatifyChunk();
-                    chunks[chunks.Count - 1] = chunk;
-                    // Create new chunk
-                    chunks.Add(input[i].ToString());
-
-                } else { // Add to same chunk
-                    chunk = chunks[chunks.Count - 1] + input[i].ToString();
-                    chunks[chunks.Count - 1] = chunk;
-                }
-            }
-
-            // Piglatify last chunk
-            chunk = chunks[chunks.Count - 1].PiglatifyChunk();
-            chunks[chunks.Count - 1] = chunk;
-
-            // Generate <output>
-            for (int i = 0; i < chunks.Count; i++) {
-                output += chunks[i];
-            }
-
-            // Update casing
-            if (casing == "uppercase") {
-                output = output.UppercaseWord();
-            } else if (casing == "allCaps") {
-                output = output.ToUpper();
-            }
-            return output;
+            return TransformChunks(input, PiglatifyChunk);
         }
 
 
         public static string UnpiglatifyWord(this string input) {
-            List<string> chunks = new List<string>();
-            string output = "";
-            string chunk = "";
-
-            // Determine casing
-            string casing = input.DetermineCasing();
-
-            for (int i = 0; i < input.Length; i++) { // Iterate over each character of <input>
-
-                if (i == 0) { // First char  
-                    chunks.Add(input[i].ToString()); // Create new chunk
-
-                } else if (i > 0 && Regex.IsMatch(input[i].ToString(), alphabetic) != Regex.IsMatch(input[i - 1].ToString(), alphabetic)) { // Next chunk
-                    // Piglatify previous chunk
-                    chunk = chunks[chunks.Count - 1].UnpiglatifyChunk();
-                    chunks[chunks.Count - 1] = chunk;
-                    // Create new chunk
-                    chunks.Add(input[i].ToString());
-
-                } else { // Add to same chunk
-                    chunk = chunks[chunks.Count - 1] + input[i].ToString();
-                    chunks[chunks.Count - 1] = chunk;
-                }
-            }
-
-            // Piglatify last chunk
-            chunk = chunks[chunks.Count - 1].UnpiglatifyChunk();
-            chunks[chunks.Count - 1] = chunk;
-
-            // Generate <output>
-            for (int i = 0; i < chunks.Count; i++) {
-                output += chunks[i];
-            }
-
-            // Update casing
-            if (casing == "uppercase") {
-                output = output.UppercaseWord();
-            } else if (casing == "allCaps") {
-                output = output.ToUpper();
-            }
-            return output;
+            return TransformChunks(input, UnpiglatifyChunk);
         }
 
 
-        public static string PiglatifyChunk(this string chunk) {
+        /// <summary>
+        /// Splits <paramref name="input"/> into alternating alphabetic and
+        /// non-alphabetic chunks, transforms each one, then restores the
+        /// casing of the original word. Encoding and decoding share this so
+        /// the two can never disagree about where a chunk begins.
+        /// </summary>
+        private static string TransformChunks(string input, Func<string, string> transformChunk) {
+            if (input.Length == 0) {
+                return input;
+            }
 
-            if (Regex.IsMatch(chunk[0].ToString(), alphabetic)) { // <chunk> is alphabetic
-                if (chunk[0].IsVowel()) { // <chunk> begins with vowel
-                    chunk += "-way";
-    
-                } else { // <chunk> begins with consonant
-                    string consonant = "";
-                    bool beginsWithY = false;
-                    if (chunk[0].ToString().ToUpper() == "Y") { // Begins with y
-                        beginsWithY = true;
+            string casing = input.DetermineCasing();
+            List<string> chunks = new List<string>();
+
+            for (int i = 0; i < input.Length; i++) {
+                bool startsNewChunk = i == 0 || Regex.IsMatch(input[i].ToString(), alphabetic)
+                                             != Regex.IsMatch(input[i - 1].ToString(), alphabetic);
+                if (startsNewChunk) {
+                    if (i > 0) { // The chunk that just ended is complete
+                        chunks[chunks.Count - 1] = transformChunk(chunks[chunks.Count - 1]);
                     }
-                    for (int j = 0; j < chunk.Length && !chunk[j].IsVowel(); j++) { // Find <consonant>
-                        consonant += chunk[j];
-                    }
-                    if (consonant.Length != chunk.Length) { // Remove consonant from begining and add dash
-                        consonant = '-' + consonant;
-                        chunk = chunk.Substring(consonant.Length - 1);
-                    } else {
-                        chunk = chunk.Substring(consonant.Length);
-                    }
-                    if (beginsWithY) { // Piglatify
-                        chunk += consonant + "ay";
-                    } else {
-                        chunk += consonant + "ay";
-                    }
+                    chunks.Add(input[i].ToString());
+                } else {
+                    chunks[chunks.Count - 1] += input[i];
                 }
-            } // nothing happens if <chunk> is not alphabetical
+            }
+            chunks[chunks.Count - 1] = transformChunk(chunks[chunks.Count - 1]);
 
-            return chunk;
+            StringBuilder output = new StringBuilder();
+            for (int i = 0; i < chunks.Count; i++) {
+                output.Append(chunks[i]);
+            }
+
+            if (casing == "uppercase") {
+                return output.ToString().UppercaseWord();
+            } else if (casing == "allCaps") {
+                return output.ToString().ToUpper();
+            }
+            return output.ToString();
+        }
+
+
+        /// <summary>
+        /// Encodes a single chunk in one of two mutually exclusive forms:
+        ///
+        ///   A. "<c>chunk</c>-ay"           nothing to move to the back
+        ///   B. "<c>rest</c>-<c>cluster</c>ay"  leading consonants moved to the back
+        ///
+        /// Form B is only used when the cluster is a non-empty run of
+        /// characters that are neither vowels nor dashes, so the character in
+        /// front of the trailing "ay" is never a dash in form B and always a
+        /// dash in form A. That is what makes the codec reversible: "world"
+        /// encodes to "orld-way" while "orld" encodes to "orld-ay", so the
+        /// leading "w" is no longer indistinguishable from a vowel start.
+        /// </summary>
+        public static string PiglatifyChunk(this string chunk) {
+            if (!Regex.IsMatch(chunk[0].ToString(), alphabetic)) { // Not alphabetic, leave it alone
+                return chunk;
+            }
+
+            string cluster = chunk.LeadingConsonantCluster();
+            if (cluster.Length == 0 || cluster.Length == chunk.Length || chunk[cluster.Length] == '-') {
+                // Starts with a vowel or a dash, has no vowel to move in front
+                // of, or the cluster runs into a dash ("x-ray"). In all three
+                // cases the chunk is kept whole and simply marked, which also
+                // keeps the first character the same as the original so that
+                // DetermineCasing reaches the same verdict on the way back.
+                return chunk + "-ay";
+            }
+            return chunk.Substring(cluster.Length) + "-" + cluster + "ay";
         }
 
 
         public static string UnpiglatifyChunk(this string chunk) {
-
-            if (Regex.IsMatch(chunk[0].ToString(), alphabetic)) { // <chunk> is alphabetic
-                if (chunk.Length > 3 && chunk.Substring(chunk.Length - 3).ToUpper() == "WAY" && chunk.Substring(chunk.Length - 4).ToUpper() != "-WAY") { // <chunk> ends with "way" or "-way"
-                    chunk = chunk.Substring(0, chunk.Length - 3);
-                } else if (chunk.Length > 4 && chunk.Substring(chunk.Length - 4).ToUpper() == "-WAY") {
-                    chunk = chunk.Substring(0, chunk.Length - 4);
-
-                } else if (chunk.Length > 2 && chunk.Substring(chunk.Length - 2).ToUpper() == "AY" && !chunk[chunk.Length - 3].IsVowel() && chunk.Dashed()) { // <chunk> ends with a consonant + "ay" and contains a dash between consonants
-                    string consonant = "";
-                    for (int i = chunk.Length - 3; i > 0; i--) { // Find consonant
-                        if (chunk[i] == '-' || chunk[i].IsVowel()) {
-                            break;
-                        } else {
-                            consonant = chunk[i] + consonant;
-                        }
-                    }
-                    chunk = consonant + chunk.Substring(0, chunk.Length - consonant.Length - 3);
-
-                } else if(chunk.Length > 2 && chunk.Substring(chunk.Length - 2).ToUpper() == "AY" && !chunk[chunk.Length - 3].IsVowel() && !chunk.Dashed()) { // <chunk> ends with consonant + "ay" and does not contain a dash between consonants
-                    string consonant = "";
-                    int breakPoint = 0;
-                    for (int i = chunk.Length - 3; i > 0; i--) { // Find consonant
-                        if (chunk[i].IsVowel()) {
-                            break;
-                        } else {
-                            consonant = chunk[i] + consonant;
-                        }
-                    }
-
-                    int length = consonant.Length;
-                    int mod = (consonant.Length / 2) + 1;
-                    if (consonant.Length > 1 && consonant.Length % 2 != 0 &&
-                        consonant[(consonant.Length / 2)] == 's') { // Find consonant breakpoint
-                        breakPoint = (consonant.Length / 2) + 1;
-                    } else {
-                        breakPoint = consonant.Length / 2;
-                    }
-                    consonant = consonant.Substring(breakPoint);
-                    chunk = consonant + chunk.Substring(0, chunk.Length - consonant.Length - 2);
-                } // nothing happens the above criteria not met
+            if (!Regex.IsMatch(chunk[0].ToString(), alphabetic)) { // Not alphabetic, leave it alone
+                return chunk;
+            }
+            if (chunk.Length < 3 || chunk.Substring(chunk.Length - 2).ToUpper() != "AY") {
+                return chunk; // Not something PiglatifyChunk produced
             }
 
-            return chunk;
+            if (chunk.Length > 3 && chunk[chunk.Length - 3] == '-') { // Form A
+                return chunk.Substring(0, chunk.Length - 3);
+            }
+
+            // Form B: walk back over the consonant cluster to find the dash
+            // that PiglatifyChunk inserted in front of it.
+            int dash = chunk.Length - 3;
+            while (dash >= 0 && !chunk[dash].IsVowel() && chunk[dash] != '-') {
+                dash--;
+            }
+            if (dash < 0 || chunk[dash] != '-' || dash == chunk.Length - 3) {
+                return chunk; // No delimiter or an empty cluster, so not ours
+            }
+
+            string cluster = chunk.Substring(dash + 1, chunk.Length - 3 - dash);
+            return cluster + chunk.Substring(0, dash);
+        }
+
+
+        /// <summary>
+        /// The run of characters at the front of <paramref name="chunk"/> that
+        /// gets moved to the back. Dashes terminate the run as well as vowels,
+        /// because a dash inside the cluster would be mistaken for the
+        /// delimiter when decoding (as it was for "x-ray").
+        /// </summary>
+        private static string LeadingConsonantCluster(this string chunk) {
+            int length = 0;
+            while (length < chunk.Length && !chunk[length].IsVowel() && chunk[length] != '-') {
+                length++;
+            }
+            return chunk.Substring(0, length);
         }
 
 
