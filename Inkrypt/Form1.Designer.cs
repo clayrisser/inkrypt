@@ -48,7 +48,7 @@
             this.textInputTextBox.Name = "textInputTextBox";
             this.textInputTextBox.Size = new System.Drawing.Size(612, 182);
             this.textInputTextBox.TabIndex = 0;
-            this.textInputTextBox.TextChanged += new System.EventHandler(this.textBox1_TextChanged);
+            this.textInputTextBox.TextChanged += new System.EventHandler(this.textInputTextBox_TextChanged);
             // 
             // textOutputTextBox
             // 
@@ -59,7 +59,6 @@
             this.textOutputTextBox.ReadOnly = true;
             this.textOutputTextBox.Size = new System.Drawing.Size(612, 182);
             this.textOutputTextBox.TabIndex = 1;
-            this.textOutputTextBox.TextChanged += new System.EventHandler(this.textBox2_TextChanged);
             // 
             // secretKeyTextBox
             // 
@@ -81,7 +80,7 @@
             this.modeComboBox.Name = "modeComboBox";
             this.modeComboBox.Size = new System.Drawing.Size(121, 21);
             this.modeComboBox.TabIndex = 5;
-            this.modeComboBox.SelectedIndexChanged += new System.EventHandler(this.comboBox1_SelectedIndexChanged);
+            this.modeComboBox.SelectedIndexChanged += new System.EventHandler(this.modeComboBox_SelectedIndexChanged);
             // 
             // secretKeyLabel
             // 
@@ -113,7 +112,7 @@
             // methodLabel
             // 
             this.methodLabel.AutoSize = true;
-            this.methodLabel.Location = new System.Drawing.Point(309, 0);
+            this.methodLabel.Location = new System.Drawing.Point(3, 0);
             this.methodLabel.Name = "methodLabel";
             this.methodLabel.Size = new System.Drawing.Size(43, 13);
             this.methodLabel.TabIndex = 11;
@@ -161,10 +160,10 @@
             this.tableLayoutPanel2.ColumnCount = 2;
             this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel2.Controls.Add(this.methodLabel, 1, 0);
-            this.tableLayoutPanel2.Controls.Add(this.modeComboBox, 1, 1);
-            this.tableLayoutPanel2.Controls.Add(this.modeLabel, 0, 0);
+            this.tableLayoutPanel2.Controls.Add(this.methodLabel, 0, 0);
             this.tableLayoutPanel2.Controls.Add(this.methodComboBox, 0, 1);
+            this.tableLayoutPanel2.Controls.Add(this.modeLabel, 1, 0);
+            this.tableLayoutPanel2.Controls.Add(this.modeComboBox, 1, 1);
             this.tableLayoutPanel2.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel2.Location = new System.Drawing.Point(3, 3);
             this.tableLayoutPanel2.Name = "tableLayoutPanel2";
@@ -177,7 +176,7 @@
             // modeLabel
             // 
             this.modeLabel.AutoSize = true;
-            this.modeLabel.Location = new System.Drawing.Point(3, 0);
+            this.modeLabel.Location = new System.Drawing.Point(309, 0);
             this.modeLabel.Name = "modeLabel";
             this.modeLabel.Size = new System.Drawing.Size(34, 13);
             this.modeLabel.TabIndex = 9;
@@ -191,13 +190,12 @@
             "Aes",
             "Triple DES",
             "Rijndael",
-            "JamRizzi",
             "Pig Latin"});
             this.methodComboBox.Location = new System.Drawing.Point(3, 18);
             this.methodComboBox.Name = "methodComboBox";
             this.methodComboBox.Size = new System.Drawing.Size(121, 21);
             this.methodComboBox.TabIndex = 10;
-            this.methodComboBox.SelectedIndexChanged += new System.EventHandler(this.comboBox1_SelectedIndexChanged_1);
+            this.methodComboBox.SelectedIndexChanged += new System.EventHandler(this.methodComboBox_SelectedIndexChanged);
             // 
             // Form1
             // 

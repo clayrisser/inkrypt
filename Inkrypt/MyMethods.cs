@@ -5,31 +5,6 @@ namespace Inkrypt {
     public static class MyMethods {
 
 
-        public static bool IsVowel(this char character, bool y) {
-            character = Convert.ToChar(character.ToString().ToUpper());
-            switch (character) {
-                case 'A':
-                    return true;
-                case 'E':
-                    return true;
-                case 'I':
-                    return true;
-                case 'O':
-                    return true;
-                case 'U':
-                    return true;
-                case 'Y':
-                    if (y) {
-                        return true;
-                    } else {
-                        return false;
-                    }
-                default:
-                    return false;
-            }
-        }
-
-
         public static bool IsVowel(this char character) {
             character = Convert.ToChar(character.ToString().ToUpper());
             switch (character) {
@@ -59,6 +34,9 @@ namespace Inkrypt {
 
 
         public static string UppercaseWord(this string input) {
+            if (input.Length == 0) {
+                return input;
+            }
             if (input[0].IsUpper()) {
                 return input;
             } else {
@@ -87,50 +65,13 @@ namespace Inkrypt {
         }
 
 
-        public static string GetPrefix(this string input) {
-            string output = "";
-            for (int i = 0; i < input.Length; i++) {
-                if (Regex.IsMatch(input[i].ToString(), @"[\w]")) {
-                    return output;
-                } else {
-                    output += input[i];
-                }
-            }
-            return output;
-        }
-
-
-        public static string GetSuffix(this string input) {
-            string output = "";
-            for (int i = input.Length - 1; i > 0; i--) {
-                if (Regex.IsMatch(input[i].ToString(), @"[\w]")) {
-                    return output;
-                } else {
-                    output = input[i] + output;
-                }
-            }
-            return output;
-        }
-
-
-        public static bool Dashed(this string input) {
-            bool output = false;
-            for (int i = input.Length - 3; i > 0; i--) {
-                if (input[i] == '-') {
-                    output = true;
-                    break;
-                } else if (input[i].IsVowel()) {
-                    break;
-                }
-            }
-            return output;
-        }
-
-
         public static string DetermineCasing(this string input) {
             string output = "";
             bool upperCase = false;
             bool allCaps = false;
+            if (input.Length == 0) {
+                return "lowercase";
+            }
             if (input.Length > 1) {
                 for (int i = 0; i < input.Length; i++) {
                     if (i == 0) {
